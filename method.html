@@ -55,9 +55,337 @@
       </li>
     </ol>
     <div class="graph-note"><p class="comment" data-i18n="methodNote">Patched and unchanged functions provide weak supervision, not independently verified benign labels. External groups contribute to ranking only; the classification term uses the reference pool.</p>
-    <a class="next-file" href="results.html"><span class="next-label" data-i18n="nextResults">Next: the results</span><span class="next-name">results<i aria-hidden="true">→</i></span></a></div>
+    </div>
+  </section>
+
+  <section class="sl-section" aria-labelledby="example-title">
+    <div class="wrap">
+      <h2 class="chapter-title" id="example-title"><span class="chapter-no">e.g.</span><span data-i18n="exTitle">One fix, step by step</span></h2>
+      <p class="chapter-intro" data-i18n="exIntro">A walk-through of one matched group. The example code and the scores on slides 3 and 4 are illustrative; the counts, rules and timings come from the manuscript, and the loss is computed live from its Equation (2).</p>
+      <div class="slideshow" data-slideshow aria-roledescription="carousel" aria-labelledby="example-title">
+        <div class="sl-bar">
+          <span class="sl-file">example/record.c</span>
+          <span class="sl-count" aria-live="polite"><b>1</b> / <span>5</span></span>
+          <span class="sl-nav"><button type="button" class="sl-btn" data-dir="-1" aria-label="Previous slide" data-i18n-aria="prevSlide">←</button><button type="button" class="sl-btn" data-dir="1" aria-label="Next slide" data-i18n-aria="nextSlide">→</button></span>
+        </div>
+        <div class="sl-track">
+
+          <div class="slide" role="group" aria-roledescription="slide">
+            <div class="sl-copy">
+              <p class="sl-kicker"><b>01</b><span data-i18n="exK1">Fix commit</span></p>
+              <h3 data-i18n="exH1">Start from a recorded fix</h3>
+              <p data-i18n="exP1">A vulnerability record points to the commit that repaired it. PMC fetches the file before and after that commit, checks both copies against their Git blob SHA-1 and SHA-256, and extracts complete functions with pinned tree-sitter grammars.</p>
+              <ul class="sl-facts">
+                <li><strong>148,462</strong><span data-i18n="exF1a">candidate functions before filtering</span></li>
+                <li><strong>17</strong><span data-i18n="exF1b">external archives, e.g. MoreFixes, MegaVul</span></li>
+              </ul>
+              <p class="sl-source" data-i18n="exS1">Source: manuscript §II, Stages 1–2. Functions of 150–24,000 bytes are kept whole, never truncated.</p>
+            </div>
+            <div class="sl-figure">
+              <div class="code-window">
+                <div class="window-heading"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span data-i18n="fixCommit">A security fix</span><span class="window-tag">record.c</span></div>
+                <div class="diff">
+                  <div class="dl"><span class="ln">10</span><span class="sg"></span><code><b class="k">int</b> <b class="f">read_rec</b>(buf_t *b, <b class="k">char</b> *out, <b class="k">size_t</b> n) {</code></div>
+                  <div class="dl"><span class="ln">11</span><span class="sg"></span><code>  <b class="k">size_t</b> len = b-&gt;len;</code></div>
+                  <div class="dl del"><span class="ln">12</span><span class="sg">−</span><code>  <b class="f">memcpy</b>(out, b-&gt;data, len);</code></div>
+                  <div class="dl add"><span class="ln">12</span><span class="sg">+</span><code>  <b class="k">if</b> (len &gt; n) <b class="k">return</b> -EINVAL;</code></div>
+                  <div class="dl add"><span class="ln">13</span><span class="sg">+</span><code>  <b class="f">memcpy</b>(out, b-&gt;data, len);</code></div>
+                  <div class="dl"><span class="ln">14</span><span class="sg"></span><code>  <b class="k">return</b> <b class="n">0</b>;</code></div>
+                  <div class="dl"><span class="ln">15</span><span class="sg"></span><code>}</code></div>
+                </div>
+                <div class="sl-checks"><span>blob SHA-1 ✓</span><span>SHA-256 ✓</span><span>tree-sitter ✓</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="slide" role="group" aria-roledescription="slide">
+            <div class="sl-copy">
+              <p class="sl-kicker"><b>02</b><span data-i18n="exK2">Matched group</span></p>
+              <h3 data-i18n="exH2">Complete the group from the same file</h3>
+              <p data-i18n="exP2">The vulnerable function is joined by its patched version and up to two functions that stay byte-identical across the commit. All members share the file's headers, macros and naming, so project style cannot tell them apart.</p>
+              <ul class="sl-facts">
+                <li><strong>2,829</strong><span data-i18n="exF2a">groups, 10,099 members in all</span></li>
+                <li><strong>4</strong><span data-i18n="exF2b">members in the median group</span></li>
+              </ul>
+              <p class="sl-source" data-i18n="exS2">Source: §II, Stages 3–4. A candidate negative that matches any known vulnerable function (SHA-256 or token Jaccard ≥ 0.8) is discarded.</p>
+            </div>
+            <div class="sl-figure">
+              <div class="gc">
+                <div class="mini-head">@@ <span data-i18n="oneGroup">one matched group</span> · record.c @@</div>
+                <div class="gc-row minus"><span class="gc-sign">−</span><code>read_rec()</code><span class="gc-role" data-i18n="gcVuln">vulnerable, before the fix</span></div>
+                <div class="gc-row plus"><span class="gc-sign">+</span><code>read_rec()</code><span class="gc-role" data-i18n="gcPatched">patched, after the fix</span></div>
+                <div class="gc-row ctx"><span class="gc-sign">·</span><code>init_ctx()</code><span class="gc-role" data-i18n="gcSame">unchanged, same file</span></div>
+                <div class="gc-row ctx"><span class="gc-sign">·</span><code>log_msg()</code><span class="gc-role" data-i18n="gcSame">unchanged, same file</span></div>
+                <p class="gc-foot" data-i18n="gcFoot">Shared by all four: project, file, headers, macros, naming.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="slide" role="group" aria-roledescription="slide">
+            <div class="sl-copy">
+              <p class="sl-kicker"><b>03</b><span data-i18n="exK3">Ranking term</span></p>
+              <h3 data-i18n="exH3">Rank the vulnerable member first</h3>
+              <p data-i18n="exP3">The model gives every member a score. A softmax over the group turns the scores into shares, and the loss is low when the vulnerable version holds most of the share. Drag the patched version's score: once it overtakes the vulnerable one, the loss climbs.</p>
+              <p class="sl-formula"><span>L<sub>rank</sub> = log Σ<sub>j</sub> exp(s<sub>j</sub>/τ) − s<sub>0</sub>/τ,</span> <span>τ = 1</span></p>
+              <p class="sl-source" data-i18n="exS3">Equation (2) of the manuscript. Scores here are illustrative.</p>
+            </div>
+            <div class="sl-figure">
+              <div class="dm" data-demo="rank">
+                <div class="dm-head"><span data-i18n="dmMember">member</span><span data-i18n="dmScore">score s</span><span data-i18n="dmShare">share of the group</span></div>
+                <div class="dm-row minus" data-s="1.8"><code><span class="gc-sign">−</span>read_rec()</code><span class="dm-s"></span><span class="dm-bar"><i></i></span><output></output></div>
+                <div class="dm-row plus" data-s="0.9" data-var><code><span class="gc-sign">+</span>read_rec()</code><span class="dm-s"></span><span class="dm-bar"><i></i></span><output></output></div>
+                <div class="dm-row ctx" data-s="-0.7"><code><span class="gc-sign">·</span>init_ctx()</code><span class="dm-s"></span><span class="dm-bar"><i></i></span><output></output></div>
+                <div class="dm-row ctx" data-s="-1.4"><code><span class="gc-sign">·</span>log_msg()</code><span class="dm-s"></span><span class="dm-bar"><i></i></span><output></output></div>
+                <label class="dm-slider"><span data-i18n="dmPatchedScore">Score of the patched version</span><input type="range" min="-2" max="3.5" step="0.1" value="0.9"></label>
+                <p class="dm-out"><span>L<sub>rank</sub> =</span><b class="dm-loss">0.42</b><span class="dm-verdict"></span></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="slide" role="group" aria-roledescription="slide">
+            <div class="sl-copy">
+              <p class="sl-kicker"><b>04</b><span data-i18n="exK4">Why groups only rank</span></p>
+              <h3 data-i18n="exH4">A shared style offset cancels</h3>
+              <p data-i18n="exP4">Suppose the file's style pushes every score up or down by the same amount. Drag the offset: the ranking loss does not move, because the offset cancels between numerator and denominator. Cross-entropy on the same rows does move, which is why external groups never enter the classification term.</p>
+              <p class="sl-source" data-i18n="exS4">§III-B: Equation (2) is shift-invariant to a bias shared by the group. Cross-entropy here labels the vulnerable row 1 and the others 0.</p>
+            </div>
+            <div class="sl-figure">
+              <div class="dm" data-demo="shift">
+                <div class="dm-head"><span data-i18n="dmMember">member</span><span data-i18n="dmScoreOffset">score s + offset</span><span data-i18n="dmShare">share of the group</span></div>
+                <div class="dm-row minus" data-s="1.8"><code><span class="gc-sign">−</span>read_rec()</code><span class="dm-axis"><i></i></span><span class="dm-bar"><i></i></span><output></output></div>
+                <div class="dm-row plus" data-s="0.9"><code><span class="gc-sign">+</span>read_rec()</code><span class="dm-axis"><i></i></span><span class="dm-bar"><i></i></span><output></output></div>
+                <div class="dm-row ctx" data-s="-0.7"><code><span class="gc-sign">·</span>init_ctx()</code><span class="dm-axis"><i></i></span><span class="dm-bar"><i></i></span><output></output></div>
+                <div class="dm-row ctx" data-s="-1.4"><code><span class="gc-sign">·</span>log_msg()</code><span class="dm-axis"><i></i></span><span class="dm-bar"><i></i></span><output></output></div>
+                <label class="dm-slider"><span data-i18n="dmOffset">Shared file-style offset</span><input type="range" min="-3" max="3" step="0.1" value="0"></label>
+                <div class="dm-compare">
+                  <p><span data-i18n="dmRankLoss">Ranking loss</span><b class="dm-loss">0.42</b><small data-i18n="dmConstant">unchanged</small></p>
+                  <p><span data-i18n="dmCeLoss">Cross-entropy, same rows</span><b class="dm-ce">0.00</b><small class="dm-ce-note"></small></p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="slide" role="group" aria-roledescription="slide">
+            <div class="sl-copy">
+              <p class="sl-kicker"><b>05</b><span data-i18n="inference">Inference</span></p>
+              <h3 data-i18n="exH5">At review time, one function in, one score out</h3>
+              <p data-i18n="exP5">Groups exist only during training. In review the model reads one function, returns a score from one forward pass, and the queue is cut at the team's budget. An unchanged function's score can be reused across versions.</p>
+              <ul class="sl-facts">
+                <li><strong>78 ms</strong><span data-i18n="exF5a">median for one function, single model</span></li>
+                <li><strong>23.9/s</strong><span data-i18n="exF5b">batched: 7,270 functions in 304 s</span></li>
+                <li><strong>386 ms</strong><span data-i18n="exF5c">five-model ensemble, per function</span></li>
+              </ul>
+              <p class="sl-source" data-i18n="exS5">Source: §VII, one A800 GPU in bf16. No comparison of speed with other tools was made.</p>
+            </div>
+            <div class="sl-figure">
+              <div class="queue"><div class="q" style="--s:92%"><span>read_rec()</span><i></i></div><div class="q" style="--s:78%"><span>parse_hdr()</span><i></i></div><div class="q" style="--s:63%"><span>copy_buf()</span><i></i></div><div class="cut"><span data-i18n="reviewBudget">review budget</span></div><div class="q out" style="--s:41%"><span>init_ctx()</span><i></i></div><div class="q out" style="--s:22%"><span>log_msg()</span><i></i></div></div>
+            </div>
+          </div>
+
+        </div>
+        <div class="sl-dots"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sl-section sl-alt" aria-labelledby="figures-title">
+    <div class="wrap">
+      <h2 class="chapter-title" id="figures-title"><span class="chapter-no">fig</span><span data-i18n="figTitle">The data behind each choice</span></h2>
+      <p class="chapter-intro" data-i18n="figIntro">Six charts drawn from the tables and text of the manuscript. Each slide names its source and can show its numbers as a table.</p>
+      <div class="slideshow" data-slideshow aria-roledescription="carousel" aria-labelledby="figures-title">
+        <div class="sl-bar">
+          <span class="sl-file">figures/method</span>
+          <span class="sl-count" aria-live="polite"><b>1</b> / <span>6</span></span>
+          <span class="sl-nav"><button type="button" class="sl-btn" data-dir="-1" aria-label="Previous slide" data-i18n-aria="prevSlide">←</button><button type="button" class="sl-btn" data-dir="1" aria-label="Next slide" data-i18n-aria="nextSlide">→</button></span>
+        </div>
+        <div class="sl-track">
+
+          <div class="slide" role="group" aria-roledescription="slide">
+            <div class="sl-copy">
+              <p class="sl-kicker"><b>01</b><span data-i18n="fgK1">Vulnerable functions</span></p>
+              <h3 data-i18n="fgH1">Most positives come without negatives</h3>
+              <p data-i18n="fgP1">After deduplication against the evaluation splits, the reference pool keeps only 197 vulnerable functions. External records add 3,357, with no other labels. 2,829 of all positives form a verified group; the 725 without one include 660 MoreFixes entries that lack post-fix code.</p>
+              <ul class="sl-facts"><li><strong>2,874</strong><span data-i18n="fgF1">distinct vulnerable functions Cyber-JEV trains on</span></li></ul>
+              <p class="sl-source" data-i18n="fgS1">Source: Table I and §II.</p>
+            </div>
+            <div class="sl-figure">
+              <div class="ch" aria-hidden="true">
+                <div class="ch-legend"><span class="key k-in" data-i18n="inGroup">in a group</span><span class="key k-out" data-i18n="noGroup">no group</span></div>
+                <div class="hb">
+                  <div class="hb-row"><span class="hb-label" data-i18n="refData">Reference data</span><span class="hb-track"><span class="seg s-in" style="--w:4.53%" data-tip="152 in a group" data-tip-zh="152 个在匹配组中"></span><span class="seg s-out" style="--w:1.34%" data-tip="45 without a group, still used for classification" data-tip-zh="45 个没有匹配组，仍用于分类项"></span></span><span class="hb-val">197</span></div>
+                  <div class="hb-row"><span class="hb-label" data-i18n="extData">External records</span><span class="hb-track"><span class="seg s-in" style="--w:79.74%" data-tip="2,677 in a group" data-tip-zh="2,677 个在匹配组中"></span><span class="seg s-out" style="--w:20.26%" data-tip="680 without a group, not used by Cyber-JEV" data-tip-zh="680 个没有匹配组，Cyber-JEV 不使用"></span></span><span class="hb-val">3,357</span></div>
+                </div>
+                <div class="ch-axis"><span style="--x:0%">0</span><span style="--x:29.79%">1,000</span><span style="--x:59.58%">2,000</span><span style="--x:100%">3,357</span></div>
+              </div>
+              <details class="ch-data"><summary data-i18n="showNumbers">Show the numbers</summary>
+                <table><thead><tr><th data-i18n="thSource">Source</th><th data-i18n="thAdmitted">Admitted</th><th data-i18n="inGroup">in a group</th><th data-i18n="noGroup">no group</th><th data-i18n="thUsed">Used</th></tr></thead>
+                <tbody><tr><th data-i18n="refData">Reference data</th><td>197</td><td>152</td><td>45</td><td>197</td></tr><tr><th data-i18n="extData">External records</th><td>3,357</td><td>2,677</td><td>680</td><td>2,677</td></tr><tr><th data-i18n="thTotal">Total</th><td>3,554</td><td>2,829</td><td>725</td><td>2,874</td></tr></tbody></table>
+              </details>
+            </div>
+          </div>
+
+          <div class="slide" role="group" aria-roledescription="slide">
+            <div class="sl-copy">
+              <p class="sl-kicker"><b>02</b><span data-i18n="fgK2">Group members</span></p>
+              <h3 data-i18n="fgH2">What the 2,829 groups contain</h3>
+              <p data-i18n="fgP2">Each group holds one vulnerable function. 2,789 groups also hold its patched version: 2,637 newly extracted and 152 from reference pairs. The other 40 pair it only with same-file functions. Up to two unchanged functions per group add 4,481 members.</p>
+              <ul class="sl-facts"><li><strong>10,099</strong><span data-i18n="fgF2">members across all groups</span></li></ul>
+              <p class="sl-source" data-i18n="fgS2">Source: §II, Stage 3.</p>
+            </div>
+            <div class="sl-figure">
+              <div class="ch" aria-hidden="true">
+                <div class="stack">
+                  <span class="seg s-vuln" style="--w:28.01%" data-tip="2,829 vulnerable · 28.0%" data-tip-zh="2,829 个漏洞函数 · 28.0%"></span><span class="seg s-fix" style="--w:27.62%" data-tip="2,789 patched · 27.6%" data-tip-zh="2,789 个修复版本 · 27.6%"></span><span class="seg s-ctx" style="--w:44.37%" data-tip="4,481 unchanged · 44.4%" data-tip-zh="4,481 个不变函数 · 44.4%"></span>
+                </div>
+                <div class="stack-labels">
+                  <p style="--w:28.01%"><b><i class="sg-minus">−</i>2,829</b><span data-i18n="vulnerable">Vulnerable</span></p>
+                  <p style="--w:27.62%"><b><i class="sg-plus">+</i>2,789</b><span data-i18n="patched">Patched</span></p>
+                  <p style="--w:44.37%"><b><i class="sg-ctx">·</i>4,481</b><span data-i18n="unchanged">Unchanged, same file</span></p>
+                </div>
+                <div class="split">
+                  <p class="split-title" data-i18n="fgSplit">Groups by patched version</p>
+                  <div class="stack thin"><span class="seg s-fix" style="--w:98.59%" data-tip="2,789 groups with a patched version" data-tip-zh="2,789 个匹配组含修复版本"></span><span class="seg s-ctx" style="--w:1.41%" data-tip="40 groups with same-file functions only" data-tip-zh="40 个匹配组只有同文件函数"></span></div>
+                  <p class="split-note"><span><b>2,789</b> <span data-i18n="withPatched">with one</span></span><span><b>40</b> <span data-i18n="withoutPatched">without</span></span></p>
+                </div>
+              </div>
+              <details class="ch-data"><summary data-i18n="showNumbers">Show the numbers</summary>
+                <table><thead><tr><th data-i18n="thMember">Member</th><th data-i18n="thCount">Count</th><th data-i18n="thShare">Share</th></tr></thead>
+                <tbody><tr><th data-i18n="vulnerable">Vulnerable</th><td>2,829</td><td>28.0%</td></tr><tr><th data-i18n="patched">Patched</th><td>2,789</td><td>27.6%</td></tr><tr><th data-i18n="unchanged">Unchanged, same file</th><td>4,481</td><td>44.4%</td></tr><tr><th data-i18n="thTotal">Total</th><td>10,099</td><td>100%</td></tr></tbody></table>
+              </details>
+            </div>
+          </div>
+
+          <div class="slide" role="group" aria-roledescription="slide">
+            <div class="sl-copy">
+              <p class="sl-kicker"><b>03</b><span data-i18n="fgK3">Source shortcut</span></p>
+              <h3 data-i18n="fgH3">Completing groups hides the source</h3>
+              <p data-i18n="fgP3">NMI measures how much of the label the data source gives away. Mixing both sources directly reaches 87.3%. Patched versions bring it to 31.5%, and two unchanged functions to 14.0%, while function length alone stays close to chance. Adding every same-file function lowers NMI further but makes length more telling and, in training, dilutes the repair signal.</p>
+              <p class="sl-source" data-i18n="fgS3">Source: Table II. NMI = I(S; Y) / H(Y). Length AUROC: ranking by function length alone; 0.5 is chance.</p>
+            </div>
+            <div class="sl-figure">
+              <div class="ch" aria-hidden="true">
+                <div class="tb">
+                  <div class="tb-head"><span></span><span data-i18n="nmiHead">Source → label (NMI)</span><span data-i18n="lenHead">Length AUROC</span></div>
+                  <div class="tb-row"><span class="tb-label" data-i18n="vNaive">Naive mix</span><span class="tb-bar"><i style="--w:87.3%" data-tip="NMI 87.3% · 8,580 functions" data-tip-zh="NMI 87.3% · 8,580 个函数"></i><b>87.3%</b></span><span class="tb-dot" style="--x:12.5%"><i data-tip="Length AUROC 0.525" data-tip-zh="长度 AUROC 0.525"></i><b>0.525</b></span></div>
+                  <div class="tb-row"><span class="tb-label" data-i18n="vRef">Reference pool</span><span class="tb-bar"><i style="--w:11.8%" data-tip="NMI 11.8% · 5,223 functions" data-tip-zh="NMI 11.8% · 5,223 个函数"></i><b>11.8%</b></span><span class="tb-dot" style="--x:26%"><i data-tip="Length AUROC 0.552" data-tip-zh="长度 AUROC 0.552"></i><b>0.552</b></span></div>
+                  <div class="tb-row"><span class="tb-label" data-i18n="vPatched">+ patched</span><span class="tb-bar"><i style="--w:31.5%" data-tip="NMI 31.5% · 11,217 functions" data-tip-zh="NMI 31.5% · 11,217 个函数"></i><b>31.5%</b></span><span class="tb-dot" style="--x:4%"><i data-tip="Length AUROC 0.508" data-tip-zh="长度 AUROC 0.508"></i><b>0.508</b></span></div>
+                  <div class="tb-row pick"><span class="tb-label" data-i18n="vTwo">+ patched + 2 in-file</span><span class="tb-bar"><i style="--w:14%" data-tip="NMI 14.0% · 15,698 functions · used by Cyber-JEV" data-tip-zh="NMI 14.0% · 15,698 个函数 · Cyber-JEV 采用"></i><b>14.0%</b></span><span class="tb-dot" style="--x:37%"><i data-tip="Length AUROC 0.574" data-tip-zh="长度 AUROC 0.574"></i><b>0.574</b></span></div>
+                  <div class="tb-row"><span class="tb-label" data-i18n="vFour">+ patched + 4 in-file</span><span class="tb-bar"><i style="--w:9.2%" data-tip="NMI 9.2% · 19,403 functions" data-tip-zh="NMI 9.2% · 19,403 个函数"></i><b>9.2%</b></span><span class="tb-dot" style="--x:50%"><i data-tip="Length AUROC 0.600" data-tip-zh="长度 AUROC 0.600"></i><b>0.600</b></span></div>
+                  <div class="tb-row"><span class="tb-label" data-i18n="vAll">+ patched + all in-file</span><span class="tb-bar"><i style="--w:3.9%" data-tip="NMI 3.9% · 55,100 functions" data-tip-zh="NMI 3.9% · 55,100 个函数"></i><b>3.9%</b></span><span class="tb-dot lft" style="--x:74%"><i data-tip="Length AUROC 0.648" data-tip-zh="长度 AUROC 0.648"></i><b>0.648</b></span></div>
+                  <div class="tb-row ref"><span class="tb-label" data-i18n="vTest">Test benchmark</span><span class="tb-bar"><i style="--w:4.1%" data-tip="NMI 4.1% · 7,270 functions" data-tip-zh="NMI 4.1% · 7,270 个函数"></i><b>4.1%</b></span><span class="tb-dot lft" style="--x:87.5%"><i data-tip="Length AUROC 0.675" data-tip-zh="长度 AUROC 0.675"></i><b>0.675</b></span></div>
+                  <div class="tb-axis"><span></span><span class="ax"><span style="--x:0%">0</span><span style="--x:50%">50%</span><span style="--x:100%">100%</span></span><span class="ax"><span style="--x:0%">0.50</span><span style="--x:50%">0.60</span><span style="--x:100%">0.70</span></span></div>
+                </div>
+                <p class="ch-note"><span class="pick-key"></span><span data-i18n="pickNote">the setting Cyber-JEV uses (K = 2)</span></p>
+              </div>
+              <details class="ch-data"><summary data-i18n="showNumbers">Show the numbers</summary>
+                <table><thead><tr><th data-i18n="thVariant">Curation variant</th><th data-i18n="thTotal">Total</th><th data-i18n="thPos">Pos.</th><th data-i18n="thNeg">Neg.</th><th>NMI</th><th data-i18n="lenHead">Length AUROC</th></tr></thead>
+                <tbody>
+                  <tr><th data-i18n="vNaive">Naive mix</th><td>8,580</td><td>3,554</td><td>5,026</td><td>87.3%</td><td>0.525</td></tr>
+                  <tr><th data-i18n="vRef">Reference pool</th><td>5,223</td><td>197</td><td>5,026</td><td>11.8%</td><td>0.552</td></tr>
+                  <tr><th data-i18n="vPatched">+ patched</th><td>11,217</td><td>3,554</td><td>7,663</td><td>31.5%</td><td>0.508</td></tr>
+                  <tr><th data-i18n="vTwo">+ patched + 2 in-file</th><td>15,698</td><td>3,554</td><td>12,144</td><td>14.0%</td><td>0.574</td></tr>
+                  <tr><th data-i18n="vFour">+ patched + 4 in-file</th><td>19,403</td><td>3,554</td><td>15,849</td><td>9.2%</td><td>0.600</td></tr>
+                  <tr><th data-i18n="vAll">+ patched + all in-file</th><td>55,100</td><td>3,554</td><td>51,546</td><td>3.9%</td><td>0.648</td></tr>
+                  <tr><th data-i18n="vTest">Test benchmark</th><td>7,270</td><td>322</td><td>6,948</td><td>4.1%</td><td>0.675</td></tr>
+                </tbody></table>
+              </details>
+            </div>
+          </div>
+
+          <div class="slide" role="group" aria-roledescription="slide">
+            <div class="sl-copy">
+              <p class="sl-kicker"><b>04</b><span data-i18n="fgK4">Unfamiliar code</span></p>
+              <h3 data-i18n="fgH4">Fewer false alarms on unseen projects</h3>
+              <p data-i18n="fgP4">1,924 unchanged functions from external archives were held out of training. They are treated as non-vulnerable, so each flag counts as a false alarm driven by unfamiliar style. Trained on the naive mix, the model flags 94.0% of them; patched versions alone barely help; full groups with the hybrid loss bring it to 41.5%.</p>
+              <ul class="sl-facts"><li><strong>0.869</strong><span data-i18n="fgF4">AUROC of a linear probe decoding the source after naive mixing</span></li></ul>
+              <p class="sl-source" data-i18n="fgS4">Source: §V-B and Fig. 3.</p>
+            </div>
+            <div class="sl-figure">
+              <div class="ch" aria-hidden="true">
+                <p class="ch-title" data-i18n="fprTitle">Share of the 1,924 held-out functions flagged</p>
+                <div class="hb wide">
+                  <div class="hb-row"><span class="hb-label" data-i18n="fprNaive">Naive mix, classification</span><span class="hb-track"><span class="seg s-bad" style="--w:94%" data-tip="94.0% flagged" data-tip-zh="94.0% 被标记"></span></span><span class="hb-val">94.0%</span></div>
+                  <div class="hb-row"><span class="hb-label" data-i18n="fprPatched">+ patched versions</span><span class="hb-track"><span class="seg s-bad" style="--w:89.9%" data-tip="89.9% flagged" data-tip-zh="89.9% 被标记"></span></span><span class="hb-val">89.9%</span></div>
+                  <div class="hb-row pick"><span class="hb-label" data-i18n="fprFull">Full groups + HYB</span><span class="hb-track"><span class="seg s-good" style="--w:41.5%" data-tip="41.5% flagged · Cyber-JEV" data-tip-zh="41.5% 被标记 · Cyber-JEV"></span></span><span class="hb-val">41.5%</span></div>
+                </div>
+                <div class="ch-axis"><span style="--x:0%">0</span><span style="--x:50%">50%</span><span style="--x:100%">100%</span></div>
+              </div>
+              <details class="ch-data"><summary data-i18n="showNumbers">Show the numbers</summary>
+                <table><thead><tr><th data-i18n="thTraining">Training</th><th data-i18n="thFlagged">Held-out functions flagged</th></tr></thead>
+                <tbody><tr><th data-i18n="fprNaive">Naive mix, classification</th><td>94.0%</td></tr><tr><th data-i18n="fprPatched">+ patched versions</th><td>89.9%</td></tr><tr><th data-i18n="fprFull">Full groups + HYB</th><td>41.5%</td></tr></tbody></table>
+              </details>
+            </div>
+          </div>
+
+          <div class="slide" role="group" aria-roledescription="slide">
+            <div class="sl-copy">
+              <p class="sl-kicker"><b>05</b><span data-i18n="fgK5">Group ablation</span></p>
+              <h3 data-i18n="fgH5">Patched versions carry the repair signal</h3>
+              <p data-i18n="fgP5">Each dot is the share of vulnerable–patched pairs in which the vulnerable version scores higher. Unchanged functions alone or shuffled labels stay below a coin flip. Patched-only groups rank pairs best, but over the same three seeds they rank lower overall: AUROC 0.804 against 0.814 for full groups, AP 0.163 against 0.193.</p>
+              <p class="sl-source" data-i18n="fgS5">Source: Table V and §VI. Ties count half. A72 and P309 are external TitanVul pair sets.</p>
+            </div>
+            <div class="sl-figure">
+              <div class="ch" aria-hidden="true">
+                <div class="ch-legend"><span class="dkey d1">T271</span><span class="dkey d2">A72</span><span class="dkey d3">P309</span></div>
+                <div class="dp">
+                  <div class="dp-row"><span class="dp-label" data-i18n="aRef">No groups, reference only</span><span class="dp-track"><i class="d1" style="--x:18.29%" data-tip="T271 32.8%"></i><i class="d2" style="--x:19.0%" data-tip="A72 33.3%"></i><i class="d3" style="--x:25%" data-tip="P309 37.5%"></i></span></div>
+                  <div class="dp-row"><span class="dp-label" data-i18n="aRandom">Randomized group labels</span><span class="dp-track"><i class="d1" style="--x:16.71%" data-tip="T271 31.7%"></i><i class="d2" style="--x:22.99%" data-tip="A72 36.1%"></i><i class="d3" style="--x:26%" data-tip="P309 38.2%"></i></span></div>
+                  <div class="dp-row"><span class="dp-label" data-i18n="aUnchanged">Unchanged functions only</span><span class="dp-track"><i class="d1" style="--x:22%" data-tip="T271 35.4%"></i><i class="d2" style="--x:21%" data-tip="A72 34.7%"></i><i class="d3" style="--x:22.29%" data-tip="P309 35.6%"></i></span></div>
+                  <div class="dp-row"><span class="dp-label" data-i18n="aPatched">Patched versions only</span><span class="dp-track"><i class="d1" style="--x:50.99%" data-tip="T271 55.7%"></i><i class="d2" style="--x:86.57%" data-tip="A72 80.6%"></i><i class="d3" style="--x:61.57%" data-tip="P309 63.1%"></i></span></div>
+                  <div class="dp-row pick"><span class="dp-label" data-i18n="aFull">Full groups, Cyber-JEV</span><span class="dp-track"><i class="d1" style="--x:39.43%" data-tip="T271 47.6%"></i><i class="d2" style="--x:60.71%" data-tip="A72 62.5%"></i><i class="d3" style="--x:46.29%" data-tip="P309 52.4%"></i></span></div>
+                  <div class="dp-axis"><span></span><span class="ax"><span style="--x:0%">20%</span><span style="--x:28.57%">40%</span><span style="--x:42.86%" class="ax-mid">50%</span><span style="--x:57.14%">60%</span><span style="--x:85.71%">80%</span></span></div>
+                </div>
+                <p class="ch-note"><span class="mid-key"></span><span data-i18n="midNote">50%: the vulnerable version wins as often as it loses</span></p>
+              </div>
+              <details class="ch-data"><summary data-i18n="showNumbers">Show the numbers</summary>
+                <table><thead><tr><th data-i18n="thVariantShort">Training variant</th><th data-i18n="thModels">Models</th><th>T271</th><th>A72</th><th>P309</th></tr></thead>
+                <tbody>
+                  <tr><th data-i18n="aRef">No groups, reference only</th><td>5</td><td>32.8%</td><td>33.3%</td><td>37.5%</td></tr>
+                  <tr><th data-i18n="aRandom">Randomized group labels</th><td>5</td><td>31.7%</td><td>36.1%</td><td>38.2%</td></tr>
+                  <tr><th data-i18n="aUnchanged">Unchanged functions only</th><td>3</td><td>35.4%</td><td>34.7%</td><td>35.6%</td></tr>
+                  <tr><th data-i18n="aPatched">Patched versions only</th><td>3</td><td>55.7%</td><td>80.6%</td><td>63.1%</td></tr>
+                  <tr><th data-i18n="aFull">Full groups, Cyber-JEV</th><td>5</td><td>47.6%</td><td>62.5%</td><td>52.4%</td></tr>
+                </tbody></table>
+              </details>
+            </div>
+          </div>
+
+          <div class="slide" role="group" aria-roledescription="slide">
+            <div class="sl-copy">
+              <p class="sl-kicker"><b>06</b><span data-i18n="fgK6">Ranking weight λ</span></p>
+              <h3 data-i18n="fgH6">One weight trades screening for repair sensitivity</h3>
+              <p data-i18n="fgP6">λ sets how much the ranking term counts against the classification term in Equation (3). Raising it ranks more fixes correctly at some cost to overall ranking. The default λ = 1 balances the two; where verifying patches matters more than screening, the manuscript recommends patched-only groups.</p>
+              <p class="sl-source" data-i18n="fgS6">Source: §VI. The manuscript does not report AUROC for λ = 0.5.</p>
+            </div>
+            <div class="sl-figure">
+              <div class="ch" aria-hidden="true">
+                <p class="ch-title" data-i18n="lambdaTitle">T271 pairs ranked correctly</p>
+                <div class="hb wide">
+                  <div class="hb-row"><span class="hb-label">λ = 0.5</span><span class="hb-track"><span class="seg s-in" style="--w:35.8%" data-tip="T271 35.8%"></span></span><span class="hb-val">35.8%</span></div>
+                  <div class="hb-row pick"><span class="hb-label">λ = 1.0 <small data-i18n="default">default</small></span><span class="hb-track"><span class="seg s-good" style="--w:47.6%" data-tip="T271 47.6% · A72 62.5% · AUROC 0.814" data-tip-zh="T271 47.6% · A72 62.5% · AUROC 0.814"></span></span><span class="hb-val">47.6%</span></div>
+                  <div class="hb-row"><span class="hb-label">λ = 2.0</span><span class="hb-track"><span class="seg s-in" style="--w:52.8%" data-tip="T271 52.8% · A72 79.2% · AUROC −0.026" data-tip-zh="T271 52.8% · A72 79.2% · AUROC −0.026"></span></span><span class="hb-val">52.8%</span></div>
+                </div>
+                <div class="ch-axis"><span style="--x:0%">0</span><span style="--x:50%">50%</span><span style="--x:100%">100%</span></div>
+                <div class="lam">
+                  <p><span>λ = 2.0</span><b>A72 79.2%</b><small data-i18n="lamA72">from 62.5% at λ = 1</small></p>
+                  <p><span>λ = 2.0</span><b>AUROC −0.026</b><small data-i18n="lamAuroc">overall ranking, against λ = 1</small></p>
+                </div>
+              </div>
+              <details class="ch-data"><summary data-i18n="showNumbers">Show the numbers</summary>
+                <table><thead><tr><th>λ</th><th>T271</th><th>A72</th><th>AUROC</th></tr></thead>
+                <tbody><tr><th>0.5</th><td>35.8%</td><td>–</td><td>–</td></tr><tr><th>1.0</th><td>47.6%</td><td>62.5%</td><td>0.814</td></tr><tr><th>2.0</th><td>52.8%</td><td>79.2%</td><td data-i18n="vsDefault">−0.026 vs λ = 1</td></tr></tbody></table>
+              </details>
+            </div>
+          </div>
+
+        </div>
+        <div class="sl-dots"></div>
+      </div>
+      <a class="next-file" href="results.html"><span class="next-label" data-i18n="nextResults">Next: the results</span><span class="next-name">results<i aria-hidden="true">→</i></span></a>
+    </div>
   </section>
 </main>
+<div class="tip" role="presentation" aria-hidden="true"></div>
 <footer class="footer"><div class="wrap footer-inner"><div><a class="footer-brand" href="./">Cyber-JEV<span>.</span></a><p data-i18n="availability">Research code, model weights and datasets are not distributed with this project page.</p></div><div class="footer-right"><a href="https://github.com/RicardoZ-kisara/cyber-jev" target="_blank" rel="noopener" data-i18n="pageRepo">Project-page repository ↗</a><p>© 2026 Cyber-JEV authors. <span data-i18n="rights">All rights reserved.</span></p></div></div></footer>
 </body>
 </html>
